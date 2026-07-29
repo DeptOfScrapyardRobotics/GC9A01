@@ -1,9 +1,10 @@
 {
     "name": "dept-of-scrapyard-robotics/gc9a01",
-    "description": "Drive GC9A01 round TFT LCD displays over SPI with PHP",
+    "description": "Drive GC9A01 full-color round displays over SPI with PHP",
     "type": "library",
-    "version": "0.4.3",
+    "version": "0.6.0",
     "keywords": [
+        "gc9a01",
         "framework",
         "scrapyard-io"
     ],
@@ -17,14 +18,19 @@
     ],
     "require": {
         "php": "^8.3",
-        "scrapyard-io/waveforms": "^0.4.0",
-        "scrapyard-io/reality-interface": "^0.4.0",
-        "scrapyard-io/bare-metal": "^0.4.0"
+        "fabricate/circuits": "^0.6.0",
+        "fabricate/contracts": "^0.6.0",
+        "fabricate/displays": "^0.6.0",
+        "fabricate/framebuffers": "^0.6.0",
+        "gpio/spi": "^0.6.0",
+        "gpio/digital": "^0.6.0",
+        "gpio/contracts": "^0.6.0"
     },
     "suggest": {
-        "scrapyard-io/gpio": "^0.4.0 - For direct linux-based GPIO",
-        "scrapyard-io/spi": "^0.4.0 - For direct linux-based SPI",
-        "scrapyard-io/mpsse": "^0.4.0 - For SPI/GPIO over an FTDI Serial-to-USB Device"
+        "ext-posi": "^0.5.0",
+        "ext-ftdi": "^0.5.0",
+        "microscrap/posix": "^0.5.0",
+        "microscrap/mpsse": "^0.5.0"
     },
     "autoload": {
         "psr-4": {
@@ -34,6 +40,16 @@
     "autoload-dev": {
         "psr-4": {
             "DeptOfScrapyardRobotics\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-master": "0.6.x-dev"
+        },
+        "scrapyard-io": {
+            "providers": [
+                "DeptOfScrapyardRobotics\\Displays\\GC9A01\\GC9A01ServiceProvider"
+            ]
         }
     },
     "config": {

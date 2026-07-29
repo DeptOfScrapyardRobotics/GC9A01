@@ -1,6 +1,6 @@
 <?php
 
-namespace DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\DataObjects;
+namespace DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts;
 
 /**
  * Revealed secret register: SET_GAMMA3 (0xF2, datasheet 6.4.12).

@@ -1,8 +1,8 @@
 <?php
 
-namespace DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\DataObjects;
+namespace DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts;
 
-use BareMetal\DataObjects\DataRegister;
+use Fabricate\Circuits\DataRegister;
 
 /**
  * MADCTL (0x36) — memory data access control, single parameter byte.

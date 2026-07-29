@@ -1,6 +1,6 @@
 <?php
 
-namespace DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\Enums;
+namespace DeptOfScrapyardRobotics\Displays\GC9A01\Enums;
 
 /**
  * Interface Pixel Format (COLMOD, 0x3A) register values.

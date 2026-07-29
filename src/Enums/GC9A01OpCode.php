@@ -1,6 +1,6 @@
 <?php
 
-namespace DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\Enums;
+namespace DeptOfScrapyardRobotics\Displays\GC9A01\Enums;
 
 /**
  * GC9A01 command set.
@@ -131,20 +131,20 @@ enum GC9A01OpCode: int
         return match ($this) {
             self::MYSTERY_REGISTER_1 => [0x14],
             self::MYSTERY_REGISTER_2 => [0x40],
-            self::MYSTERY_REGISTER_3 => [0xFF],
-            self::MYSTERY_REGISTER_4 => [0xFF],
-            self::MYSTERY_REGISTER_5 => [0xFF],
+            self::MYSTERY_REGISTER_3,
+            self::MYSTERY_REGISTER_4,
+            self::MYSTERY_REGISTER_5,
+            self::MYSTERY_REGISTER_12,
+            self::MYSTERY_REGISTER_13 => [0xFF],
             self::MYSTERY_REGISTER_6 => [0x0A],
             self::MYSTERY_REGISTER_7 => [0x21],
-            self::MYSTERY_REGISTER_8 => [0x00],
+            self::MYSTERY_REGISTER_8,
+            self::MYSTERY_REGISTER_16 => [0x00],
             self::MYSTERY_REGISTER_9 => [0x80],
-            self::MYSTERY_REGISTER_10 => [0x01],
+            self::MYSTERY_REGISTER_10,
             self::MYSTERY_REGISTER_11 => [0x01],
-            self::MYSTERY_REGISTER_12 => [0xFF],
-            self::MYSTERY_REGISTER_13 => [0xFF],
             self::MYSTERY_REGISTER_14 => [0x08, 0x08, 0x08, 0x08],
             self::MYSTERY_REGISTER_15 => [0x06],
-            self::MYSTERY_REGISTER_16 => [0x00],
             self::MYSTERY_REGISTER_17 => [0x60, 0x01, 0x04],
             self::MYSTERY_REGISTER_18 => [0x11],
             self::MYSTERY_REGISTER_19 => [0x10, 0x0E],

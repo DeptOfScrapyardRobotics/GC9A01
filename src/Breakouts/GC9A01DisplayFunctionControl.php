@@ -1,8 +1,8 @@
 <?php
 
-namespace DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\DataObjects;
+namespace DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts;
 
-use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\Exceptions\GC9A01Exception;
+use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01Exception;
 
 /**
  * DFC (0xB6) — display function control.
@@ -21,6 +21,9 @@ readonly class GC9A01DisplayFunctionControl
         $this->assertByte($this->gate_scan, 'gate_scan');
     }
 
+    /**
+     * @throws GC9A01Exception
+     */
     private function assertByte(int $value, string $field): void
     {
         if (($value < 0) || ($value > 0xFF)) {

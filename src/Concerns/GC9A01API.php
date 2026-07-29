@@ -1,20 +1,20 @@
 <?php
 
-namespace DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\Concerns;
+namespace DeptOfScrapyardRobotics\Displays\GC9A01\Concerns;
 
-use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\DataObjects\GC9A01DisplayFunctionControl;
-use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\DataObjects\GC9A01FrameRate;
-use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\DataObjects\GC9A01Gamma1;
-use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\DataObjects\GC9A01Gamma2;
-use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\DataObjects\GC9A01Gamma3;
-use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\DataObjects\GC9A01Gamma4;
-use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\DataObjects\GC9A01MADControl;
-use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\DataObjects\GC9A01PowerControl2;
-use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\DataObjects\GC9A01PowerControl3;
-use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\DataObjects\GC9A01PowerControl4;
-use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\Enums\GC9A01ColorMode;
-use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\Enums\GC9A01OpCode;
-use Exception;
+use DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts\GC9A01DisplayFunctionControl;
+use DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts\GC9A01FrameRate;
+use DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts\GC9A01Gamma1;
+use DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts\GC9A01Gamma2;
+use DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts\GC9A01Gamma3;
+use DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts\GC9A01Gamma4;
+use DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts\GC9A01MADControl;
+use DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts\GC9A01PowerControl2;
+use DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts\GC9A01PowerControl3;
+use DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts\GC9A01PowerControl4;
+use DeptOfScrapyardRobotics\Displays\GC9A01\Enums\GC9A01ColorMode;
+use DeptOfScrapyardRobotics\Displays\GC9A01\Enums\GC9A01OpCode;
+use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01Exception;
 
 trait GC9A01API
 {
@@ -142,7 +142,7 @@ trait GC9A01API
     }
 
     /**
-     * @throws Exception
+     * @throws GC9A01Exception
      */
     public function setPixelFormat(GC9A01ColorMode|int $color_mode): void
     {
@@ -151,12 +151,12 @@ trait GC9A01API
                 12 => GC9A01ColorMode::COLOR12,
                 16 => GC9A01ColorMode::COLOR16,
                 18 => GC9A01ColorMode::COLOR18,
-                default => throw new Exception("Invalid color mode: $color_mode")
+                default => throw new GC9A01Exception("Invalid color mode: $color_mode"),
             };
         }
 
         $this->command(GC9A01OpCode::SET_PIXEL_FORMAT, [$color_mode->value]);
-        $this->color_mode = $color_mode;
+        $this->_color_mode = $color_mode;
     }
 
     public function setAddressWindow(int $x, int $y, int $width, int $height): void
@@ -171,9 +171,28 @@ trait GC9A01API
         ]);
     }
 
-    public function writeFrame(array $data): void
+    public function setDisplay(bool $on): void
     {
-        $this->command(GC9A01OpCode::WRITE_MEMORY_START);
-        $this->data($data);
+        $on ? $this->displayOn() : $this->displayOff();
+    }
+
+    public function setSleepMode(bool $on): void
+    {
+        $on ? $this->sleepModeOn() : $this->sleepModeOff();
+    }
+
+    public function setDisplayInversion(bool $on): void
+    {
+        $on ? $this->displayInversionOn() : $this->displayInversionOff();
+    }
+
+    public function setNormalDisplayMode(bool $on): void
+    {
+        $on ? $this->displayNormalMode() : $this->displayPartialMode();
+    }
+
+    public function setTearingEffect(bool $on): void
+    {
+        $on ? $this->tearingEffectLineOn() : $this->tearingEffectLineOff();
     }
 }

@@ -1,9 +1,9 @@
 <?php
 
-namespace DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\DataObjects;
+namespace DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts;
 
-use BareMetal\DataObjects\DataRegister;
-use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\Exceptions\GC9A01Exception;
+use Fabricate\Circuits\DataRegister;
+use DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01Exception;
 
 /**
  * Revealed secret register: Power Control 3 (0xC4, datasheet 6.4.5).

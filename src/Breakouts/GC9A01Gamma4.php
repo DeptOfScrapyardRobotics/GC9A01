@@ -1,12 +1,12 @@
 <?php
 
-namespace DeptOfScrapyardRobotics\Displays\GC9A01\GC9A01\DataObjects;
+namespace DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts;
 
 /**
- * Revealed secret register: SET_GAMMA2 (0xF1, datasheet 6.4.11).
+ * Revealed secret register: SET_GAMMA4 (0xF3, datasheet 6.4.13).
  * Identical structure to SET_GAMMA1; only the default tuning values differ.
  */
-readonly class GC9A01Gamma2 extends GC9A01Gamma1
+readonly class GC9A01Gamma4 extends GC9A01Gamma1
 {
     public function __construct(
         int $p1 = 0x43,
