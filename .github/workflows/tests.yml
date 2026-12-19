@@ -1,0 +1,82 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }} ${{ matrix.ts }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+        php: ['8.4', '8.5', '8.6']
+        ts: [nts, zts]
+
+    env:
+      SERIES: ${{ matrix.php }}
+      ZTS: ${{ matrix.ts == 'zts' && '-zts' || '' }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # PHP from packages.sury.org, or the thread-safe PHP of the php-io-extensions apt repository. The suite
+      # runs on fake buses and pins, so no extension is installed
+      - name: Install PHP (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+          curl -fsSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb
+          sudo dpkg -i /tmp/debsuryorg-archive-keyring.deb
+          echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ $codename main" | sudo tee /etc/apt/sources.list.d/sury-php.list
+          sudo install -d /etc/apt/keyrings
+          curl -fsSL https://php-io-extensions.github.io/apt/key.gpg | sudo tee /etc/apt/keyrings/php-io-extensions.gpg > /dev/null
+          echo "deb [signed-by=/etc/apt/keyrings/php-io-extensions.gpg] https://php-io-extensions.github.io/apt $codename main" | sudo tee /etc/apt/sources.list.d/php-io-extensions.list
+          sudo apt-get update
+          if [ -n "$ZTS" ]; then
+            sudo apt-get install -y "php$SERIES-zts"
+          else
+            sudo apt-get install -y "php$SERIES-cli" "php$SERIES-mbstring" "php$SERIES-xml"
+          fi
+          command -v composer > /dev/null || sudo apt-get install -y composer
+          echo "COMPOSER_PHAR=$(command -v composer)" >> "$GITHUB_ENV"
+          echo "PHP=$(command -v "php$SERIES$ZTS")" >> "$GITHUB_ENV"
+
+      # Homebrew's own PHP of the series, which is php@<series> or php, or the thread-safe PHP of shivammathur/php
+      - name: Install PHP (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          if [ -n "$ZTS" ]; then
+            brew tap shivammathur/php
+            brew trust shivammathur/php
+            php_formula="shivammathur/php/php@$SERIES-zts"
+          else
+            php_formula="php@$SERIES"
+            brew info "$php_formula" > /dev/null 2>&1 || php_formula=php
+          fi
+          brew install "$php_formula"
+          curl -fsSL -o "$RUNNER_TEMP/composer.phar" https://getcomposer.org/download/latest-stable/composer.phar
+          curl -fsSL -o "$RUNNER_TEMP/composer.phar.sha256sum" https://getcomposer.org/download/latest-stable/composer.phar.sha256sum
+          (cd "$RUNNER_TEMP" && shasum -a 256 -c composer.phar.sha256sum)
+          echo "COMPOSER_PHAR=$RUNNER_TEMP/composer.phar" >> "$GITHUB_ENV"
+          echo "PHP=$(brew --prefix "$php_formula")/bin/php" >> "$GITHUB_ENV"
+
+      - name: The PHP under test
+        run: |
+          "$PHP" -r 'exit(PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION.(PHP_ZTS ? "-zts" : "") === getenv("SERIES").getenv("ZTS") ? 0 : 1);'
+          "$PHP" -v
+
+      - name: Install Composer dependencies
+        run: |
+          "$PHP" "$COMPOSER_PHAR" update --prefer-stable --no-interaction --no-progress
+
+      - name: Execute tests
+        run: |
+          "$PHP" vendor/bin/pest --ci

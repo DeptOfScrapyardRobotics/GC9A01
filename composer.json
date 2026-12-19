@@ -1,11 +1,14 @@
 {
     "name": "dept-of-scrapyard-robotics/gc9a01",
-    "description": "Drive GC9A01 full-color round displays over SPI with PHP",
+    "description": "Drive GC9A01 round color TFT displays over SPI with the ScrapyardIO GPIO framework.",
     "type": "library",
-    "version": "0.6.0",
+    "version": "0.12.0",
     "keywords": [
         "gc9a01",
-        "framework",
+        "round",
+        "tft",
+        "display",
+        "spi",
         "scrapyard-io"
     ],
     "license": "MIT",
@@ -17,20 +20,24 @@
         }
     ],
     "require": {
-        "php": "^8.3",
-        "fabricate/circuits": "^0.6.0",
-        "fabricate/contracts": "^0.6.0",
-        "fabricate/displays": "^0.6.0",
-        "fabricate/framebuffers": "^0.6.0",
-        "gpio/spi": "^0.6.0",
-        "gpio/digital": "^0.6.0",
-        "gpio/contracts": "^0.6.0"
+        "php": "~8.4.27||^8.5.12",
+        "gpio/contracts": "^0.12.0",
+        "gpio/integrated-circuits": "^0.12.0",
+        "gpio/nuts-and-bolts": "^0.12.0",
+        "venusian-voyager/nuts-and-bolts": "^0.12.0",
+        "venusian-voyager/vessel": "^0.12.0"
+    },
+    "require-dev": {
+        "gpio/digital": "^0.12.0",
+        "gpio/spi": "^0.12.0",
+        "pestphp/pest": "^5",
+        "venusian-voyager/config": "^0.12.0"
     },
     "suggest": {
-        "ext-posi": "^0.5.0",
-        "ext-ftdi": "^0.5.0",
-        "microscrap/posix": "^0.5.0",
-        "microscrap/mpsse": "^0.5.0"
+        "gpio/digital": "^0.12.0 - DC and RST pins",
+        "gpio/spi": "^0.12.0 - SPI connections",
+        "microscrap/scrapyard-ftdi": "^0.12.0 - the ftdi driver: SPI and pins on an FT232H and its kin",
+        "microscrap/scrapyard-linux": "^0.12.0 - the native driver: spidev and libgpiod on Linux"
     },
     "autoload": {
         "psr-4": {
@@ -39,21 +46,24 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "DeptOfScrapyardRobotics\\Tests\\": "tests/"
+            "DeptOfScrapyardRobotics\\Displays\\GC9A01\\Tests\\": "tests/"
         }
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "0.6.x-dev"
+            "dev-main": "0.12.x-dev"
         },
-        "scrapyard-io": {
+        "venusian": {
             "providers": [
-                "DeptOfScrapyardRobotics\\Displays\\GC9A01\\GC9A01ServiceProvider"
+                "DeptOfScrapyardRobotics\\Displays\\GC9A01\\Providers\\GC9A01ServiceProvider"
             ]
         }
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
     },
     "minimum-stability": "dev",
     "prefer-stable": true

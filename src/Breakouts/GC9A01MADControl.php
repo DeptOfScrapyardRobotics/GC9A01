@@ -2,59 +2,45 @@
 
 namespace DeptOfScrapyardRobotics\Displays\GC9A01\Breakouts;
 
-use Fabricate\Circuits\DataRegister;
+use DeptOfScrapyardRobotics\Displays\GC9A01\Enums\GC9A01Orientation;
+use GeneralPurposeIO\IntegratedCircuits\DataRegister;
 
 /**
- * MADCTL (0x36) — memory data access control, single parameter byte.
- *   bit 7 MY  — row address order (bottom-to-top)
- *   bit 6 MX  — column address order (right-to-left)
- *   bit 5 MV  — row/column exchange (vertical pixel direction)
- *   bit 4 ML  — vertical refresh order (bottom-to-top)
- *   bit 3 RGB — colour order (1 == BGR)
- *   bit 2 MH  — horizontal refresh order (right-to-left)
- *
- * The default 0x08 (BGR only) matches the reference GC9A01 bring-up.
+ * Memory access control, command 0x36: bits 7-5 the orientation, bit 4 the vertical refresh order, bit 3 the glass's
+ * color order, bit 2 the horizontal refresh order.
  */
 readonly class GC9A01MADControl extends DataRegister
 {
+    /**
+     * @param  bool  $bgr  the glass has its blue and red filters swapped
+     * @param  bool  $refresh_bottom_to_top  the order the glass is refreshed in; the picture does not move
+     * @param  bool  $refresh_right_to_left  likewise
+     */
     public function __construct(
-        public bool $bottom_top_row_addresses = false,
-        public bool $right_left_column_addresses = false,
-        public bool $pixel_direction_vertical = false,
-        public bool $bottom_top_refresh = false,
-        public bool $bgr_order_mode = true,
-        public bool $right_left_refresh = false,
+        public GC9A01Orientation $orientation = GC9A01Orientation::NORMAL,
+        public bool $bgr = false,
+        public bool $refresh_bottom_to_top = false,
+        public bool $refresh_right_to_left = false,
     ) {}
 
     public function toBits(): string
     {
-        $bit7 = $this->bottom_top_row_addresses ? '1' : '0';
-        $bit6 = $this->right_left_column_addresses ? '1' : '0';
-        $bit5 = $this->pixel_direction_vertical ? '1' : '0';
-        $bit4 = $this->bottom_top_refresh ? '1' : '0';
-        $bit3 = $this->bgr_order_mode ? '1' : '0';
-        $bit2 = $this->right_left_refresh ? '1' : '0';
-        $bits10 = '00';
-
-        return "{$bit7}{$bit6}{$bit5}{$bit4}{$bit3}{$bit2}{$bits10}";
+        return sprintf('%03b%b%b%b00', $this->orientation->value, $this->refresh_bottom_to_top, $this->bgr, $this->refresh_right_to_left);
     }
 
     public static function fromByte(int $byte): static
     {
-        $bits = byte2bits($byte);
-
-        return new static(
-            (bool) $bits[7],
-            (bool) $bits[6],
-            (bool) $bits[5],
-            (bool) $bits[4],
-            (bool) $bits[3],
-            (bool) $bits[2],
-        );
+        return new static(GC9A01Orientation::from($byte >> 5 & 0x07), ($byte & 0x08) !== 0, ($byte & 0x10) !== 0, ($byte & 0x04) !== 0);
     }
 
     public static function none(): static
     {
-        return new static(false, false, false, false, false, false);
+        return new static;
+    }
+
+    /** The same register with the picture turned. */
+    public function turnedTo(GC9A01Orientation $orientation): static
+    {
+        return new static($orientation, $this->bgr, $this->refresh_bottom_to_top, $this->refresh_right_to_left);
     }
 }
